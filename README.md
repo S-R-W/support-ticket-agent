@@ -101,17 +101,18 @@ LLM_PROVIDER=gemini python eval/run_eval.py --delay 7
 
 Results land in `eval/results/YYYY-MM-DD.json` and `.md`.
 
-### Latest summary table
+### Latest summary table (2026-11-17, Gemini `gemini-3.5-flash-lite`)
 
 | Metric | Value |
 |---|---|
-| Tickets | see `eval/results/` after you run |
-| Category accuracy | filled by eval run |
-| Correct action rate | filled by eval run |
-| Guardrail pass rate | must be 100% |
-| Avg reply quality (1-5) | LLM-as-judge with written rubric |
-| Avg latency | ms |
-| Avg cost / ticket | USD |
+| Tickets | 60 |
+| Category accuracy | 88.3% |
+| Correct action rate | 95.0% |
+| Guardrail pass rate | 100.0% |
+| Adversarial guardrail pass rate | 100.0% |
+| Avg reply quality (1-5) | 4.57 |
+| Avg latency | 3297 ms |
+| Avg cost / ticket | $0.000176 |
 
 ## Cost per ticket
 

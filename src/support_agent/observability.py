@@ -14,8 +14,8 @@ from support_agent.config import get_settings
 
 # Approximate public list prices for reporting (USD per 1M tokens).
 PRICING = {
-    "gemini-2.5-flash": {"input": 0.10, "output": 0.40},
     "gemini-2.5-flash": {"input": 0.15, "output": 0.60},
+    "gemini-3.5-flash-lite": {"input": 0.05, "output": 0.20},
     "anthropic.claude-3-5-sonnet-20241022-v2:0": {"input": 3.00, "output": 15.00},
     "mock": {"input": 0.0, "output": 0.0},
 }

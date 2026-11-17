@@ -10,8 +10,7 @@ dist/
 build/
 data/*.db
 data/*.db-*
-eval/results/*.json
-!eval/results/.gitkeep
+eval/full_eval_console.log
 .DS_Store
 .terraform/
 *.tfstate

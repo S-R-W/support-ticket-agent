@@ -34,7 +34,7 @@ class LLMTicketPlan(BaseModel):
     action_payload: dict[str, Any] = Field(default_factory=dict)
 
     @classmethod
-    def model_validate(cls, obj: Any, *args: Any, **kwargs: Any) -> LLMTicketPlan:  # type: ignore[override]
+    def model_validate(cls, obj: Any, *args: Any, **kwargs: Any) -> LLMTicketPlan:
         if isinstance(obj, dict):
             obj = dict(obj)
             conf = obj.get("confidence")
