@@ -1,0 +1,13 @@
+FROM public.ecr.aws/lambda/python:3.12
+
+ENV LLM_PROVIDER=bedrock \
+    DATABASE_PATH=/tmp/support.db
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+COPY eval ./eval
+
+RUN pip install --upgrade pip && pip install . \
+    && DATABASE_PATH=/tmp/support.db support-agent-seed
+
+CMD ["support_agent.lambda_handler.handler"]

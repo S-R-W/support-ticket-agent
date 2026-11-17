@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      MOCK_LLM: "true"
+      LLM_PROVIDER: mock
+      DATABASE_PATH: data/support.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Seed database
+        run: support-agent-seed
+      - name: Ruff
+        run: ruff check src tests eval/run_eval.py
+      - name: Mypy
+        run: mypy src/support_agent
+      - name: Pytest
+        run: pytest -q
+      - name: Eval smoke (10 tickets, mocked LLM)
+        run: python eval/run_eval.py --limit 10 --delay 0 --skip-judge

@@ -1,0 +1,5 @@
+aws_region       = "us-east-1"
+aws_account_id   = "776326570678"
+project_name     = "support-agent"
+image_tag        = "latest"
+bedrock_model_id = "anthropic.claude-3-5-sonnet-20241022-v2:0"
