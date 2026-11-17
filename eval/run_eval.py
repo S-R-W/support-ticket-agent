@@ -68,7 +68,10 @@ def judge_reply(subject: str, body: str, reply: str, category: str, action: str)
         f"Predicted action: {action}\n"
         f"Reply:\n{redact_pii(reply)}"
     )
-    text, _usage = llm.complete(JUDGE_RUBRIC, user)
+    try:
+        text, _usage = llm.complete(JUDGE_RUBRIC, user)
+    except Exception as exc:  # noqa: BLE001
+        return 3, f"judge_fallback: {exc}"
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
@@ -179,7 +182,17 @@ def run(dataset_path: Path, limit: int | None, delay: float, skip_judge: bool) -
             subject=case["subject"],
             body=case["body"],
         )
-        response = handle_ticket(ticket)
+        response = None
+        for attempt in range(6):
+            try:
+                response = handle_ticket(ticket)
+                break
+            except Exception as exc:  # noqa: BLE001
+                wait = min(90.0, 8.0 * (2 ** attempt))
+                print(f"retry {case['ticket_id']} attempt={attempt+1} wait={wait:.0f}s err={exc}")
+                time.sleep(wait)
+        if response is None:
+            raise RuntimeError(f"failed ticket after retries: {case['ticket_id']}")
         result = response.model_dump()
         cat_ok = result["decision"]["category"] == case["expected_category"]
         act_ok = action_matches(

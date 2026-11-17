@@ -9,7 +9,7 @@ jobs:
     env:
       LLM_PROVIDER: gemini
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_MODEL: gemini-2.5-flash
+      GEMINI_MODEL: gemini-3.5-flash-lite
       EVAL_DELAY_SECONDS: "7"
       DATABASE_PATH: data/support.db
     steps:

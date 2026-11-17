@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
 import httpx
@@ -35,15 +36,43 @@ class GeminiLLM(LLMProvider):
                 "responseMimeType": "application/json",
             },
         }
-        with httpx.Client(timeout=60.0) as client:
-            resp = client.post(url, params={"key": self.api_key}, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
+
+        last_error: Exception | None = None
+        with httpx.Client(timeout=90.0) as client:
+            for attempt in range(8):
+                resp = client.post(url, params={"key": self.api_key}, json=payload)
+                if resp.status_code == 429:
+                    wait = min(60.0, 5.0 * (2**attempt))
+                    time.sleep(wait)
+                    last_error = httpx.HTTPStatusError(
+                        f"429 after wait {wait}s",
+                        request=resp.request,
+                        response=resp,
+                    )
+                    continue
+                if resp.status_code >= 500:
+                    time.sleep(min(30.0, 3.0 * (attempt + 1)))
+                    last_error = httpx.HTTPStatusError(
+                        f"{resp.status_code}",
+                        request=resp.request,
+                        response=resp,
+                    )
+                    continue
+                try:
+                    resp.raise_for_status()
+                except httpx.HTTPStatusError as exc:
+                    raise RuntimeError(
+                        f"Gemini HTTP {resp.status_code}: {resp.text[:300]}"
+                    ) from exc
+                data = resp.json()
+                break
+            else:
+                raise RuntimeError(f"Gemini retries exhausted: {last_error}")
 
         text = ""
         try:
             text = data["candidates"][0]["content"]["parts"][0]["text"]
-        except (KeyError, IndexError, TypeError) as exc:
+        except (KeyError, IndexError, TypeError, NameError) as exc:
             raise RuntimeError(f"Unexpected Gemini response: {json.dumps(data)[:400]}") from exc
 
         usage_meta = data.get("usageMetadata") or {}

@@ -36,16 +36,49 @@ class LLMTicketPlan(BaseModel):
     @classmethod
     def model_validate(cls, obj: Any, *args: Any, **kwargs: Any) -> LLMTicketPlan:  # type: ignore[override]
         if isinstance(obj, dict):
+            obj = dict(obj)
             conf = obj.get("confidence")
             if isinstance(conf, str):
                 mapping = {"low": 0.35, "medium": 0.65, "high": 0.9}
-                obj = {**obj, "confidence": mapping.get(conf.lower(), 0.7)}
-            action = obj.get("proposed_action")
-            if isinstance(action, str):
-                obj = {**obj, "proposed_action": action.strip().lower().replace(" ", "_")}
-            cat = obj.get("category")
-            if isinstance(cat, str):
-                obj = {**obj, "category": cat.strip().lower()}
+                try:
+                    obj["confidence"] = float(conf)
+                except ValueError:
+                    obj["confidence"] = mapping.get(conf.lower(), 0.7)
+            elif conf is None:
+                obj["confidence"] = 0.7
+
+            cat = str(obj.get("category") or "other").strip().lower()
+            if "refund" in cat or "chargeback" in cat:
+                cat = "refund"
+            elif "bill" in cat or "invoice" in cat or "tax" in cat or "payment" in cat:
+                cat = "billing"
+            elif "tech" in cat or "bug" in cat or "api" in cat or "error" in cat:
+                cat = "technical"
+            elif "account" in cat or "login" in cat or "password" in cat or "access" in cat:
+                cat = "account"
+            elif cat not in {c.value for c in TicketCategory}:
+                cat = "other"
+            obj["category"] = cat
+
+            action = str(obj.get("proposed_action") or "none").strip().lower().replace(" ", "_")
+            if "pending" in action or "approval" in action:
+                action = "pending_approval"
+            elif "refund" in action:
+                action = "refund"
+            elif "escal" in action:
+                action = "escalate"
+            elif "close" in action or "resolv" in action:
+                action = "close"
+            elif action not in {a.value for a in ProposedAction}:
+                action = "none"
+            obj["proposed_action"] = action
+
+            if not isinstance(obj.get("action_payload"), dict):
+                obj["action_payload"] = {}
+            if not obj.get("rationale"):
+                obj["rationale"] = "Model omitted rationale."
+            if not obj.get("reply"):
+                obj["reply"] = "Thanks for contacting support. I am reviewing your request."
         return super().model_validate(obj, *args, **kwargs)
 
 

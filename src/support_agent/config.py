@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     llm_provider: str = Field(default="gemini", alias="LLM_PROVIDER")
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
-    gemini_model: str = Field(default="gemini-2.5-flash", alias="GEMINI_MODEL")
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="GEMINI_MODEL")
     aws_region: str = Field(default="us-east-1", alias="AWS_REGION")
     bedrock_model_id: str = Field(
         default="anthropic.claude-3-5-sonnet-20241022-v2:0",
