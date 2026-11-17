@@ -21,3 +21,5 @@ crash.log
 htmlcov/
 .idea/
 .vscode/
+
+*.egg-info/
