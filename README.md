@@ -44,7 +44,7 @@ Provider switch is one env var: `LLM_PROVIDER=gemini|bedrock|mock`.
 ## Run locally (3 commands)
 
 ```bash
-cd "/Users/forcefield/Documents/SRW INC/Demos/support-agent"
+git clone https://github.com/S-R-W/support-ticket-agent.git && cd support-ticket-agent
 cp .env.example .env   # set GEMINI_API_KEY if you want a live model
 docker compose up --build
 ```
